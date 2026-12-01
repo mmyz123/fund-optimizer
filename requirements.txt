@@ -1,0 +1,18 @@
+# fund-optimal-plan 依赖
+# Python 3.10+（脚本使用 str | None 语法，3.13 验证通过）
+# 安装：pip install -r requirements.txt
+
+# ---- 核心依赖（缺任一则对应阶段不可用）----
+pandas>=2.0          # 全部数据表格；顶层 import，缺失脚本无法启动
+numpy>=1.24          # 收益/相关性/回测计算
+akshare>=1.12        # 净值/费率/排名/经理（东方财富公开接口）
+scipy>=1.9           # 层次聚类（HRP 优化器用；新版兼容性脚本已内置 monkeypatch）
+pypfopt>=1.5,<2      # HRP / MinVol / MaxSharpe 组合优化（1.6.0 验证通过）
+
+# ---- 可选依赖（doctor 会检查，但主链路不 import，缺了不影响核心流程）----
+quantstats>=0.0.62   # 指标交叉校验用，非必需
+xalpha>=1.0          # 净值数据交叉校验；其回测框架在 3.13 下不兼容，本项目不用它回测
+
+# ---- 说明 ----
+# ttskill CLI 是专有外部依赖，无法通过 pip 安装，需自行安装并扫码登录。
+# 详见 README「依赖与环境」章节。

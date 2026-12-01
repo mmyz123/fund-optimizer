@@ -1,0 +1,50 @@
+# ---- Python ----
+__pycache__/
+*.py[cod]
+*.egg-info/
+.venv/
+venv/
+env/
+
+# ---- 运行时工作目录产物（含个人持仓，绝不入库）----
+# 工作目录通常是 fund_run/ 或 fund_opt_YYYYMMDD/
+fund_run/
+fund_opt_*/
+fund_analysis/
+
+# 数据层产物（可能出现在任意工作目录）
+01_holdings.json
+02_candidates.json
+02b_screen.json
+03_nav.pkl
+03_nav_meta.json
+04_fees.json
+05_analysis.json
+05b_profile.json
+06_spec.json
+06_schemes.json
+07_backtest.json
+07b_oos.json
+08_plan.json
+09_verify.json
+00_doctor.json
+00_news.json
+_cache_screen.json
+
+# 历史库（个人持仓与决策留痕，隐私数据）
+fund_history/
+
+# 生成的报告（含个人持仓，按需保留；取消下面注释可强制忽略）
+# *.md
+!README.md
+
+# ---- 系统与编辑器 ----
+.DS_Store
+Thumbs.db
+.vscode/
+.idea/
+*.swp
+
+# ---- 敏感配置 ----
+.env
+*.token
