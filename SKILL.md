@@ -38,7 +38,7 @@ description: |
 
 **顺序不可颠倒。** 四步之间用脚本产物衔接，每步都可单独重跑。
 
-### 阶段 0 · 新闻先行（强制，Agent 用 WebSearch）
+### 阶段 0 · 新闻先行（强制，Agent 用联网搜索）
 
 **先分主题检索当日新闻 → 落盘 `00_news.json` → 过 `news-check` 门禁。** 格式见
 `references/methodology.md` §0。门禁不通过（缺文件 / 非当天 / 漏覆盖持仓）不得进入下一步。
@@ -153,7 +153,7 @@ python scripts/pipeline.py --workdir <运行目录> history --cumulative  # 累�
 | 净值序列 | `akshare.fund_open_fund_info_em` | 唯一能拿到完整日频序列的免费源 |
 | 交易状态、申购费 | `akshare.fund_purchase_em` | 官方状态表，含限大额/暂停申购 |
 | 赎回费阶梯 | `akshare.fund_fee_em` | 阶梯费率，直接决定持有期策略 |
-| 新闻方向 | `WebSearch` | 唯一无法脚本化的部分 |
+| 新闻方向 | Agent 的联网搜索工具 | 唯一无法脚本化的部分（各 agent 工具名不同，用其自带的网页/新闻搜索即可） |
 
 ### §2.2 候选池预设
 
@@ -187,7 +187,7 @@ python scripts/pipeline.py --workdir <运行目录> history --cumulative  # 累�
 - Sharpe < 0 的持仓 → 长期不创造超额收益
 - 优化器给出的 HRP/MinVol 权重 → **只作为风险参考，不作为直接答案**
 
-**② 新闻方向（WebSearch 分主题检索）**
+**② 新闻方向（Agent 用联网搜索分主题检索）**
 按持仓的主题暴露逐只打「偏多 / 偏空 / 中性」，并标注依据与日期。
 新闻只做**方向校准**，不改数量级。典型主题映射：
 

@@ -1,0 +1,45 @@
+[build-system]
+requires = ["setuptools>=61.0", "wheel"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "fund-optimal-plan"
+version = "1.1.0"
+description = "基金组合调仓决策工作流：新闻先行 → 多角度分析 → 深度思考 → 带资金守恒与成本校验的可执行买卖清单"
+readme = "README.md"
+requires-python = ">=3.10"
+license = { text = "MIT" }
+authors = [{ name = "fund-optimal-plan contributors" }]
+keywords = ["fund", "portfolio", "rebalancing", "quant", "基金", "调仓", "资产配置"]
+classifiers = [
+  "Development Status :: 4 - Beta",
+  "Intended Audience :: Financial and Insurance Industry",
+  "Programming Language :: Python :: 3",
+  "Programming Language :: Python :: 3.10",
+  "Programming Language :: Python :: 3.11",
+  "Programming Language :: Python :: 3.12",
+  "Programming Language :: Python :: 3.13",
+  "Topic :: Office/Business :: Financial :: Investment",
+]
+dependencies = [
+  "pandas>=2.0",
+  "numpy>=1.24",
+  "akshare>=1.12",
+  "scipy>=1.9",
+  "pypfopt>=1.5,<2",
+  "quantstats>=0.0.62",
+  "xalpha>=1.0",
+]
+
+[project.optional-dependencies]
+# 只跑核心流程（不含可选交叉校验库）时装这个
+minimal = ["pandas>=2.0", "numpy>=1.24", "akshare>=1.12", "scipy>=1.9", "pypfopt>=1.5,<2"]
+
+[project.scripts]
+fundplan = "pipeline:main"
+
+# pipeline.py 是唯一入口脚本，放在 scripts/ 下；这里把它作为顶层模块安装，
+# 使得 pip install 后 `fundplan` 命令与 `python scripts/pipeline.py` 完全等价。
+[tool.setuptools]
+package-dir = { "" = "scripts" }
+py-modules = ["pipeline"]

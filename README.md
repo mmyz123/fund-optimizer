@@ -17,7 +17,7 @@
 5. [快速开始](#快速开始)
 6. [两个关键输入文件](#两个关键输入文件)
 7. [子命令参考](#子命令参考)
-8. [作为 Agent Skill 使用](#作为-agent-skill-使用)
+8. [在任意 Agent 中使用](#在任意-agent-中使用)
 9. [项目结构](#项目结构)
 10. [常见问题](#常见问题)
 11. [已知限制](#已知限制)
@@ -122,17 +122,55 @@
 
 ## 安装
 
+三种方式，按需选一种即可。
+
+### 方式 A · pip 安装（推荐，任意环境通用）
+
 ```bash
-git clone <你的仓库地址>.git
-cd fund-optimal-plan
+# 从 GitHub 安装（装完全部依赖，并注册全局命令 fundplan）
+pip install git+https://github.com/<你的用户名>/fund-optimal-plan.git
 
+# 或本地源码安装
+git clone <你的仓库地址>.git && cd fund-optimal-plan
+pip install .
+
+# 验证
+fundplan --help
+fundplan --workdir ./fund_run doctor
+```
+
+只想装核心依赖（跳过 quantstats / xalpha）：`pip install ".[minimal]"`。
+
+安装后 `fundplan` 与 `python scripts/pipeline.py` **完全等价**——下文所有命令里的 `python scripts/pipeline.py` 都可以直接换成 `fundplan`。不想装到全局环境就放进虚拟环境（`python -m venv .venv` 后激活再 pip install）。
+
+### 方式 B · 一键安装脚本（同时配置你的 AI agent）
+
+把项目 clone 下来，然后运行安装器。它做两件事：pip 安装依赖并注册 `fundplan` 命令；检测本机已装的 agent，把工作流入口部署到对应配置文件（Claude Code / Codex / Gemini CLI / Cursor / Windsurf / Cline / Aider / Copilot / WorkBuddy）。
+
+```bash
+git clone <你的仓库地址>.git && cd fund-optimal-plan
+python install.py               # 自动检测 agent + 交互确认
+python install.py --agents      # 只看检测到哪些 agent
+python install.py --all         # 部署到所有检测到的 agent，免交互
+python install.py --agent cursor --agent claude-code   # 指定 agent
+python install.py --skip-deps   # 依赖已装好时跳过 pip
+python install.py --dry-run     # 先看看会做什么
+python install.py --home /custom/home --project /custom/proj  # 自定义配置落点（全局/项目级 agent 分开指定）
+```
+
+> `--home` 控制全局 agent 配置（Claude Code / Codex / Gemini CLI / WorkBuddy）的写入位置，`--project` 控制项目级 agent（Cursor / Cline / Aider / Copilot / 通用 AGENTS.md）的写入位置。不传则用 `~` 和当前目录。指针里引用的是本项目文档的**绝对路径**，因此项目可以放在任意位置、agent 配置在项目外也能正确找到文档。
+
+> 安装器**不覆盖**已有的 agent 配置文件：全局配置（CLAUDE.md / AGENTS.md / GEMINI.md 等）采用「追加带标记的程序段」；项目级文件已存在且非本工具创建时跳过并提示。可反复运行，不会重复写入。
+>
+> 若你的 agent 不在列表里，把项目根目录的 `AGENTS.md` 内容复制进该 agent 的项目级指令文件即可——它是 agent 无关的通用入口。
+
+### 方式 C · 纯手动（不想 pip install）
+
+```bash
+git clone <你的仓库地址>.git && cd fund-optimal-plan
 python -m venv .venv
-# Windows: .venv\Scripts\activate
-# macOS/Linux: source .venv/bin/activate
-
+# Windows: .venv\Scripts\activate   |   macOS/Linux: source .venv/bin/activate
 pip install -r requirements.txt
-
-# 环境自检（会检查 Python 包 + ttskill 登录态）
 python scripts/pipeline.py --workdir ./fund_run doctor
 ```
 
@@ -178,7 +216,7 @@ $P archive --report 基金操作建议.md
 ```
 
 > `P="..."` 是 shell 变量写法；Windows 用户把 `$P` 换成完整命令，或逐条写全。
-> `--workdir` 指向每天新建的目录（如 `./fund_opt_20261201`），历史库默认落在其**同级**的 `fund_history/`，跨日自动续接。
+> `--workdir` 指向每天新建的目录（如 `./fund_opt_YYYYMMDD`），历史库默认落在其**同级**的 `fund_history/`，跨日自动续接。
 
 ---
 
@@ -265,15 +303,27 @@ $P archive --report 基金操作建议.md
 
 ---
 
-## 作为 Agent Skill 使用
+## 在任意 Agent 中使用
 
-项目根目录的 `SKILL.md` 是标准 agent skill 定义（含 frontmatter）。若你使用 WorkBuddy / Claude 等支持 skill 的 agent：
+本项目对 agent **没有品牌偏好**——核心判断逻辑写在不依赖任何工具生态的文档里：
 
-1. 把整个项目目录放到 skills 目录下（如 `~/.workbuddy/skills/fund-optimal-plan/`）。
-2. agent 读取 `SKILL.md` 后即可按工作流自动调用 `scripts/pipeline.py`。
-3. `references/` 四份文档是 agent 的方法论与格式依据，无需改动。
+| 文件 | 角色 |
+|---|---|
+| `AGENTS.md` | **agent 无关的通用入口**。任何支持项目级指令文件的 agent（Codex、Cursor、Aider 及大多数主流工具）读它即可按工作流干活。 |
+| `SKILL.md` | 带标准 frontmatter 的 skill 定义（name/description），供支持 skill 格式的 agent（Claude Code 的 skills、WorkBuddy 等）直接加载。 |
+| `references/` | 方法论、命令清单、报告模板，与 agent 无关。 |
+
+**最省事**：`python install.py --all`，安装器会检测本机已装的 agent 并把入口写到它的配置文件（见方式 B）。各 agent 的配置文件只需包含一个指向本项目文档的指针，方法论正文始终只有一份，改一处全局生效。
+
+**手动配置**（你的 agent 不在自动列表里时）：
+
+- 支持 `AGENTS.md` 约定的 agent → 把本项目 `AGENTS.md` 内容放进项目根的 `AGENTS.md`。
+- 支持 skill 目录的 agent → 把整个项目目录放进它的 skills 目录（如 `~/.workbuddy/skills/fund-optimal-plan/`），agent 加载 `SKILL.md` 即可。
+- 其它 → 把 `AGENTS.md` 内容粘进该 agent 的项目级指令文件（如 `CONVENTIONS.md`、`.cursor/rules/`），并保留对本项目的路径引用。
 
 触发词见 `SKILL.md` frontmatter：调仓、换仓、基金方案、持仓分析、加仓减仓、再平衡等。
+
+> **重要**：agent 配置文件里写的是「指针」，真正的工作流文档在本项目内。移动或删除项目目录后，agent 会读不到 `SKILL.md` / `references/`—— reinstall 或更新路径即可。
 
 ---
 
@@ -281,13 +331,16 @@ $P archive --report 基金操作建议.md
 
 ```
 fund-optimal-plan/
-├── README.md                    # 本文件
+├── README.md                    # 本文件（新人从这里开始）
+├── AGENTS.md                    # agent 无关的通用工作流入口
 ├── LICENSE                      # MIT + 投资免责声明
-├── requirements.txt             # Python 依赖
+├── pyproject.toml               # pip 安装 + fundplan 命令定义
+├── requirements.txt             # 手动安装用的依赖清单
+├── install.py                   # 一键安装器（依赖 + agent 配置）
 ├── .gitignore                   # 忽略运行时产物与敏感数据
-├── SKILL.md                     # Agent skill 定义与工作流正文
+├── SKILL.md                     # skill 格式定义（frontmatter + 工作流正文）
 ├── scripts/
-│   └── pipeline.py              # 唯一入口：全部数据层与校验层
+│   └── pipeline.py              # 唯一入口：全部数据层与校验层（17 子命令）
 ├── references/
 │   ├── quickstart.md            # 快速开始 + 规格写法
 │   ├── cli.md                   # ttskill/akshare 调用细节、参数枚举
